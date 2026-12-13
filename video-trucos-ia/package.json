@@ -1,0 +1,14 @@
+{
+  "name": "video-trucos-ia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node gen.mjs",
+    "check": "npx --yes hyperframes@0.10.40 check",
+    "render": "npx --yes hyperframes@0.10.40 render"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "lucide-static": "^1.91.0"
+  }
+}

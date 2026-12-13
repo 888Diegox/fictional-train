@@ -1,0 +1,577 @@
+[
+ {
+  "text": "Usas",
+  "start": 0.08,
+  "end": 0.32
+ },
+ {
+  "text": "la",
+  "start": 0.36,
+  "end": 0.4
+ },
+ {
+  "text": "IA",
+  "start": 0.48,
+  "end": 0.8
+ },
+ {
+  "text": "para",
+  "start": 0.88,
+  "end": 0.96
+ },
+ {
+  "text": "estudiar…",
+  "start": 1.04,
+  "end": 1.68
+ },
+ {
+  "text": "y",
+  "start": 1.84,
+  "end": 1.92
+ },
+ {
+  "text": "la",
+  "start": 1.96,
+  "end": 2
+ },
+ {
+  "text": "estás",
+  "start": 2.08,
+  "end": 2.4
+ },
+ {
+  "text": "usando",
+  "start": 2.48,
+  "end": 2.88
+ },
+ {
+  "text": "MAL.",
+  "start": 3.04,
+  "end": 3.6
+ },
+ {
+  "text": "Mira",
+  "start": 3.84,
+  "end": 4
+ },
+ {
+  "text": "la",
+  "start": 4.04,
+  "end": 4.08
+ },
+ {
+  "text": "diferencia.",
+  "start": 4.16,
+  "end": 4.96
+ },
+ {
+  "text": "Uno:",
+  "start": 5.2,
+  "end": 5.76
+ },
+ {
+  "text": "el",
+  "start": 5.84,
+  "end": 5.92
+ },
+ {
+  "text": "novato",
+  "start": 6,
+  "end": 6.24
+ },
+ {
+  "text": "le",
+  "start": 6.32,
+  "end": 6.4
+ },
+ {
+  "text": "pide",
+  "start": 6.48,
+  "end": 6.64
+ },
+ {
+  "text": "la",
+  "start": 6.68,
+  "end": 6.72
+ },
+ {
+  "text": "respuesta",
+  "start": 6.8,
+  "end": 7.36
+ },
+ {
+  "text": "y",
+  "start": 7.44,
+  "end": 7.52
+ },
+ {
+  "text": "la",
+  "start": 7.56,
+  "end": 7.6
+ },
+ {
+  "text": "copia.",
+  "start": 7.68,
+  "end": 8.32
+ },
+ {
+  "text": "El",
+  "start": 8.4,
+  "end": 8.48
+ },
+ {
+  "text": "pro",
+  "start": 8.56,
+  "end": 8.8
+ },
+ {
+  "text": "le",
+  "start": 8.96,
+  "end": 9.04
+ },
+ {
+  "text": "pide",
+  "start": 9.12,
+  "end": 9.28
+ },
+ {
+  "text": "que",
+  "start": 9.32,
+  "end": 9.36
+ },
+ {
+  "text": "le",
+  "start": 9.44,
+  "end": 9.52
+ },
+ {
+  "text": "haga",
+  "start": 9.6,
+  "end": 9.76
+ },
+ {
+  "text": "preguntas",
+  "start": 9.84,
+  "end": 10.24
+ },
+ {
+  "text": "de",
+  "start": 10.267,
+  "end": 10.293
+ },
+ {
+  "text": "examen.",
+  "start": 10.32,
+  "end": 11.2
+ },
+ {
+  "text": "Dos:",
+  "start": 11.36,
+  "end": 11.92
+ },
+ {
+  "text": "el",
+  "start": 11.96,
+  "end": 12
+ },
+ {
+  "text": "novato",
+  "start": 12.08,
+  "end": 12.48
+ },
+ {
+  "text": "relee",
+  "start": 12.56,
+  "end": 12.8
+ },
+ {
+  "text": "sus",
+  "start": 12.88,
+  "end": 13.04
+ },
+ {
+  "text": "apuntes",
+  "start": 13.12,
+  "end": 13.52
+ },
+ {
+  "text": "tres",
+  "start": 13.68,
+  "end": 13.92
+ },
+ {
+  "text": "veces.",
+  "start": 14,
+  "end": 14.64
+ },
+ {
+  "text": "El",
+  "start": 14.68,
+  "end": 14.72
+ },
+ {
+  "text": "pro",
+  "start": 14.88,
+  "end": 15.12
+ },
+ {
+  "text": "los",
+  "start": 15.2,
+  "end": 15.36
+ },
+ {
+  "text": "convierte",
+  "start": 15.44,
+  "end": 15.68
+ },
+ {
+  "text": "en",
+  "start": 15.76,
+  "end": 15.84
+ },
+ {
+  "text": "tarjetas",
+  "start": 15.96,
+  "end": 16.32
+ },
+ {
+  "text": "para",
+  "start": 16.4,
+  "end": 16.56
+ },
+ {
+  "text": "repasar.",
+  "start": 16.68,
+  "end": 17.52
+ },
+ {
+  "text": "Tres:",
+  "start": 17.627,
+  "end": 18.16
+ },
+ {
+  "text": "el",
+  "start": 18.24,
+  "end": 18.32
+ },
+ {
+  "text": "novato",
+  "start": 18.4,
+  "end": 18.72
+ },
+ {
+  "text": "pide",
+  "start": 18.8,
+  "end": 18.96
+ },
+ {
+  "text": "un",
+  "start": 19,
+  "end": 19.04
+ },
+ {
+  "text": "resumen",
+  "start": 19.16,
+  "end": 19.6
+ },
+ {
+  "text": "y",
+  "start": 19.64,
+  "end": 19.68
+ },
+ {
+  "text": "no",
+  "start": 19.76,
+  "end": 19.84
+ },
+ {
+  "text": "entiende",
+  "start": 19.96,
+  "end": 20.32
+ },
+ {
+  "text": "nada.",
+  "start": 20.4,
+  "end": 20.96
+ },
+ {
+  "text": "El",
+  "start": 21.08,
+  "end": 21.2
+ },
+ {
+  "text": "pro",
+  "start": 21.32,
+  "end": 21.44
+ },
+ {
+  "text": "escribe:",
+  "start": 21.52,
+  "end": 22.16
+ },
+ {
+  "text": "explícamelo",
+  "start": 22.32,
+  "end": 22.88
+ },
+ {
+  "text": "como",
+  "start": 22.96,
+  "end": 23.04
+ },
+ {
+  "text": "si",
+  "start": 23.12,
+  "end": 23.2
+ },
+ {
+  "text": "tuviera",
+  "start": 23.28,
+  "end": 23.68
+ },
+ {
+  "text": "diez",
+  "start": 23.8,
+  "end": 23.96
+ },
+ {
+  "text": "años.",
+  "start": 24,
+  "end": 24.8
+ },
+ {
+  "text": "Cuatro:",
+  "start": 24.84,
+  "end": 25.44
+ },
+ {
+  "text": "el",
+  "start": 25.52,
+  "end": 25.6
+ },
+ {
+  "text": "novato",
+  "start": 25.68,
+  "end": 25.92
+ },
+ {
+  "text": "estudia",
+  "start": 26,
+  "end": 26.48
+ },
+ {
+  "text": "todo",
+  "start": 26.6,
+  "end": 26.72
+ },
+ {
+  "text": "la",
+  "start": 26.8,
+  "end": 26.88
+ },
+ {
+  "text": "noche",
+  "start": 26.96,
+  "end": 27.2
+ },
+ {
+  "text": "antes.",
+  "start": 27.44,
+  "end": 27.92
+ },
+ {
+  "text": "El",
+  "start": 27.96,
+  "end": 28
+ },
+ {
+  "text": "pro",
+  "start": 28.16,
+  "end": 28.4
+ },
+ {
+  "text": "le",
+  "start": 28.48,
+  "end": 28.64
+ },
+ {
+  "text": "pide",
+  "start": 28.693,
+  "end": 28.8
+ },
+ {
+  "text": "a",
+  "start": 28.84,
+  "end": 28.88
+ },
+ {
+  "text": "la",
+  "start": 28.96,
+  "end": 29.04
+ },
+ {
+  "text": "IA",
+  "start": 29.12,
+  "end": 29.44
+ },
+ {
+  "text": "un",
+  "start": 29.52,
+  "end": 29.6
+ },
+ {
+  "text": "plan",
+  "start": 29.68,
+  "end": 29.76
+ },
+ {
+  "text": "de",
+  "start": 29.84,
+  "end": 29.88
+ },
+ {
+  "text": "repaso",
+  "start": 29.92,
+  "end": 30.32
+ },
+ {
+  "text": "por",
+  "start": 30.4,
+  "end": 30.48
+ },
+ {
+  "text": "días.",
+  "start": 30.56,
+  "end": 31.28
+ },
+ {
+  "text": "Ponerte",
+  "start": 31.333,
+  "end": 31.6
+ },
+ {
+  "text": "a",
+  "start": 31.68,
+  "end": 31.76
+ },
+ {
+  "text": "prueba",
+  "start": 31.8,
+  "end": 32.08
+ },
+ {
+  "text": "funciona",
+  "start": 32.2,
+  "end": 32.48
+ },
+ {
+  "text": "mejor",
+  "start": 32.56,
+  "end": 32.88
+ },
+ {
+  "text": "que",
+  "start": 32.96,
+  "end": 33.04
+ },
+ {
+  "text": "releer.",
+  "start": 33.12,
+  "end": 33.76
+ },
+ {
+  "text": "En",
+  "start": 33.84,
+  "end": 33.92
+ },
+ {
+  "text": "un",
+  "start": 33.96,
+  "end": 34
+ },
+ {
+  "text": "estudio,",
+  "start": 34.08,
+  "end": 34.64
+ },
+ {
+  "text": "quienes",
+  "start": 34.72,
+  "end": 34.88
+ },
+ {
+  "text": "se",
+  "start": 34.907,
+  "end": 34.933
+ },
+ {
+  "text": "examinaron",
+  "start": 34.96,
+  "end": 35.52
+ },
+ {
+  "text": "recordaron",
+  "start": 35.68,
+  "end": 36.16
+ },
+ {
+  "text": "más",
+  "start": 36.2,
+  "end": 36.48
+ },
+ {
+  "text": "una",
+  "start": 36.6,
+  "end": 36.72
+ },
+ {
+  "text": "semana",
+  "start": 36.8,
+  "end": 37.04
+ },
+ {
+  "text": "después.",
+  "start": 37.12,
+  "end": 37.84
+ },
+ {
+  "text": "Comenta",
+  "start": 37.92,
+  "end": 38.24
+ },
+ {
+  "text": "TRUCOS",
+  "start": 38.28,
+  "end": 38.72
+ },
+ {
+  "text": "y",
+  "start": 38.76,
+  "end": 38.8
+ },
+ {
+  "text": "te",
+  "start": 38.88,
+  "end": 38.96
+ },
+ {
+  "text": "paso",
+  "start": 39.04,
+  "end": 39.2
+ },
+ {
+  "text": "los",
+  "start": 39.28,
+  "end": 39.36
+ },
+ {
+  "text": "prompts",
+  "start": 39.44,
+  "end": 39.68
+ },
+ {
+  "text": "exactos.",
+  "start": 39.88,
+  "end": 40.56
+ }
+]

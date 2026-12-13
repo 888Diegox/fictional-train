@@ -1,0 +1,494 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;background:#07080c;font-family:Inter,sans-serif}
+/* Fondo fijo con paralaje: rejilla suave + brillo de color abajo */
+#bg{position:absolute;inset:0;overflow:hidden}
+#grid{position:absolute;left:-200px;top:-200px;width:1480px;height:2320px;
+  background-image:linear-gradient(rgba(255,255,255,.055) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.055) 2px,transparent 2px);
+  background-size:80px 80px}
+#glow{position:absolute;left:-300px;right:-300px;bottom:-520px;height:1200px;
+  background:radial-gradient(ellipse at 50% 60%,rgba(124,92,255,.55),rgba(48,164,108,.18) 45%,transparent 70%)}
+
+/* Cámara */
+#cam{position:absolute;inset:0;overflow:hidden}
+#map{position:absolute;left:0;top:0;transform-origin:0 0}
+.road{position:absolute;left:0;top:0;overflow:visible}
+.station{position:absolute;left:0;top:0}
+.pos{position:absolute;width:160px;height:320px}
+.char{position:relative;width:160px;height:320px}
+.char-flip{width:160px;height:320px}
+
+/* Libro */
+.book{position:absolute;width:460px;height:330px}
+.book-page{position:absolute;top:0;width:230px;height:330px;background:#fff;padding:46px 30px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.book-page.left{left:0;border-radius:22px 4px 4px 22px}
+.book-page.right{left:230px;border-radius:4px 22px 22px 4px}
+.book-page i{display:block;height:16px;border-radius:8px;background:#d9dce6;margin-bottom:38px}
+.book-cover{position:absolute;left:230px;top:-6px;width:240px;height:342px;background:#3b5bdb;border-radius:6px 26px 26px 6px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 24px 50px rgba(0,0,0,.5);transform-origin:0 50%}
+.book-cover span{color:#fff;font-weight:900;font-size:46px;letter-spacing:.02em;transform:rotate(-90deg);white-space:nowrap}
+
+/* Chip IA + sello */
+.chip{position:absolute;width:300px;height:130px;background:#fff;border-radius:65px;display:flex;align-items:center;justify-content:center;gap:18px;
+  font-weight:900;font-size:76px;color:#111;box-shadow:0 18px 40px rgba(0,0,0,.45);border:6px solid #fff}
+.stamp{position:absolute;width:170px;height:170px;border-radius:50%;background:#e5484d;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 14px 40px rgba(229,72,77,.5);border:8px solid #fff}
+
+/* Etiquetas */
+.tag{position:absolute;width:240px;height:76px;border-radius:38px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:48px;color:#fff}
+.tag.red{background:#e5484d}.tag.green{background:#30a46c}
+.vs{position:absolute;width:160px;height:160px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:76px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 10px rgba(124,92,255,.6)}
+
+/* Estación de duelo */
+.badge{position:absolute;width:120px;height:120px;border-radius:50%;background:#7c5cff;color:#fff;font-weight:900;font-size:76px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 10px rgba(124,92,255,.25)}
+.phone{position:absolute;width:880px;height:600px;background:#fff;border-radius:44px;box-shadow:0 30px 70px rgba(0,0,0,.55);overflow:hidden}
+.phone-head{height:96px;display:flex;align-items:center;gap:16px;padding:0 36px;font-weight:900;font-size:46px;color:#111;border-bottom:3px solid #eceef3}
+.phone-body{position:absolute;left:0;right:0;top:96px;bottom:0;overflow:hidden}
+.phone-scroll{position:absolute;left:0;right:0;top:0;padding:26px 30px}
+.row{display:flex;margin-bottom:20px}
+.row.me{justify-content:flex-end}
+.bub{font-size:46px;font-weight:700;line-height:1.2;padding:18px 28px;border-radius:30px;max-width:740px}
+.bub.me{background:#7c5cff;color:#fff;border-bottom-right-radius:8px}
+.bub.ai{background:#eef0f5;color:#111;border-bottom-left-radius:8px;min-height:91px}
+.caret{display:inline-block;width:4px;height:44px;background:currentColor;vertical-align:-6px;margin-left:4px;opacity:0}
+.copybtn{display:inline-flex;align-items:center;gap:14px;background:#111;color:#fff;font-weight:900;font-size:46px;padding:14px 30px;border-radius:26px;margin:0 0 20px 6px}
+.q{display:flex;align-items:center;gap:18px;padding:8px 0}
+.qn{flex:none;width:62px;height:62px;border-radius:50%;background:#30a46c;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;width:160px;height:44px;border-radius:50%;opacity:0}
+.ring.red{border:6px solid #e5484d;box-shadow:0 0 30px rgba(229,72,77,.6)}
+.ring.green{border:6px solid #30a46c;box-shadow:0 0 30px rgba(48,164,108,.6)}
+.verdict{position:absolute;width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:7px solid #fff;opacity:0}
+.verdict.bad{background:#e5484d}.verdict.good{background:#30a46c}
+.cursor{position:absolute;left:0;top:0;width:110px;height:110px;opacity:0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+
+</style>
+<div id="root" data-composition-id="world" data-width="1080" data-height="1920" data-layout-allow-overflow>
+  <div id="bg"><div id="grid"></div><div id="glow"></div></div>
+  <div id="cam"><div id="map" style="width:2400px;height:12000px">
+    <svg class="road" width="2400" height="12000" viewBox="0 0 2400 12000"><path d="M 540 1560 C 540 2150, 1700 1750, 1700 2350" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="20" stroke-linecap="round"/><path class="road-seg" id="road1" d="M 540 1560 C 540 2150, 1700 1750, 1700 2350" fill="none" stroke="#7c5cff" stroke-width="14" stroke-linecap="round"/><path d="M 1700 3510 C 1700 4100, 540 3700, 540 4300" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="20" stroke-linecap="round"/><path class="road-seg" id="road2" d="M 1700 3510 C 1700 4100, 540 3700, 540 4300" fill="none" stroke="#7c5cff" stroke-width="14" stroke-linecap="round"/><path d="M 540 5460 C 540 6050, 1700 5650, 1700 6250" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="20" stroke-linecap="round"/><path class="road-seg" id="road3" d="M 540 5460 C 540 6050, 1700 5650, 1700 6250" fill="none" stroke="#7c5cff" stroke-width="14" stroke-linecap="round"/><path d="M 1700 7410 C 1700 8000, 540 7600, 540 8200" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="20" stroke-linecap="round"/><path class="road-seg" id="road4" d="M 1700 7410 C 1700 8000, 540 7600, 540 8200" fill="none" stroke="#7c5cff" stroke-width="14" stroke-linecap="round"/><path d="M 540 9360 C 540 9950, 1700 9550, 1700 10150" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="20" stroke-linecap="round"/><path class="road-seg" id="road5" d="M 540 9360 C 540 9950, 1700 9550, 1700 10150" fill="none" stroke="#7c5cff" stroke-width="14" stroke-linecap="round"/></svg>
+    <div class="station" id="hook">
+  <div class="book" id="book" style="left:310px;top:740px">
+    <div class="book-page left"><i></i><i></i><i></i><i></i></div>
+    <div class="book-page right"><i></i><i></i><i></i><i></i></div>
+    <div class="book-cover" id="book-cover"><span>APUNTES</span></div>
+  </div>
+  <div class="chip" id="iachip" style="left:390px;top:530px"><svg class="ico " width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#7c5cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" /></svg><span>IA</span></div>
+  <div class="stamp" id="stamp" style="left:610px;top:480px"><svg class="ico " width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></svg></div>
+  <div class="pos" id="hook-novpos" style="left:110px;top:1180px"><div class="char" id="h-nov"><div class="char-flip" id="h-nov-flip">
+  <svg viewBox="0 0 200 400" width="160" height="320" overflow="visible">
+    <ellipse id="h-nov-shadow" cx="100" cy="394" rx="62" ry="12" fill="rgba(0,0,0,.45)"/>
+    <g id="h-nov-rig">
+      <g id="h-nov-legL"><rect x="71" y="255" width="26" height="130" rx="13" fill="#3a4a6b"/>
+      <ellipse cx="78" cy="388" rx="24" ry="12" fill="#f5f5f5"/></g><g id="h-nov-legR"><rect x="103" y="255" width="26" height="130" rx="13" fill="#3a4a6b"/>
+      <ellipse cx="122" cy="388" rx="24" ry="12" fill="#f5f5f5"/></g>
+      <g id="h-nov-upper">
+        <g id="h-nov-breath">
+          <g id="h-nov-armL">
+      <rect x="52" y="160" width="24" height="70" rx="12" fill="#b8323a"/>
+      <g id="h-nov-foreL"><rect x="53" y="218" width="22" height="62" rx="11" fill="#e5484d"/>
+      <circle cx="64" cy="284" r="15" fill="#f1c27d"/></g></g>
+          <rect x="58" y="148" width="84" height="122" rx="32" fill="#e5484d"/>
+          <path d="M86 152 Q100 168 114 152" stroke="#fff" stroke-width="5" fill="none"/>
+          <g id="h-nov-armR">
+      <rect x="124" y="160" width="24" height="70" rx="12" fill="#b8323a"/>
+      <g id="h-nov-foreR"><rect x="125" y="218" width="22" height="62" rx="11" fill="#e5484d"/>
+      <circle cx="136" cy="284" r="15" fill="#f1c27d"/></g></g>
+          <g id="h-nov-head">
+            <path d="M52 96 Q100 20 148 96 L148 130 Q100 150 52 130Z" fill="#b8323a"/>
+            <circle cx="100" cy="100" r="46" fill="#f1c27d"/>
+            <path d="M54 92 Q58 46 100 48 Q142 46 146 92 Q130 66 100 70 Q72 66 54 92Z" fill="#3b2a1e"/>
+            <g id="h-nov-eyes"><ellipse id="h-nov-eyeL" cx="82" cy="100" rx="6" ry="8" fill="#111"/><ellipse id="h-nov-eyeR" cx="118" cy="100" rx="6" ry="8" fill="#111"/></g>
+            
+            <path id="h-nov-mouth" d="M86 124 Q100 134 114 124" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path id="h-nov-mouthSad" d="M86 130 Q100 120 114 130" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round" opacity="0"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg></div></div></div>
+  <div class="pos" id="hook-propos" style="left:810px;top:1180px"><div class="char" id="h-pro"><div class="char-flip" id="h-pro-flip">
+  <svg viewBox="0 0 200 400" width="160" height="320" overflow="visible">
+    <ellipse id="h-pro-shadow" cx="100" cy="394" rx="62" ry="12" fill="rgba(0,0,0,.45)"/>
+    <g id="h-pro-rig">
+      <g id="h-pro-legL"><rect x="71" y="255" width="26" height="130" rx="13" fill="#2b2b35"/>
+      <ellipse cx="78" cy="388" rx="24" ry="12" fill="#111"/></g><g id="h-pro-legR"><rect x="103" y="255" width="26" height="130" rx="13" fill="#2b2b35"/>
+      <ellipse cx="122" cy="388" rx="24" ry="12" fill="#111"/></g>
+      <g id="h-pro-upper">
+        <g id="h-pro-breath">
+          <g id="h-pro-armL">
+      <rect x="52" y="160" width="24" height="70" rx="12" fill="#1f7a4f"/>
+      <g id="h-pro-foreL"><rect x="53" y="218" width="22" height="62" rx="11" fill="#30a46c"/>
+      <circle cx="64" cy="284" r="15" fill="#c68642"/></g></g>
+          <rect x="58" y="148" width="84" height="122" rx="32" fill="#30a46c"/>
+          <path d="M80 152 L100 182 L120 152Z" fill="#f5f5f5"/>
+          <g id="h-pro-armR">
+      <rect x="124" y="160" width="24" height="70" rx="12" fill="#1f7a4f"/>
+      <g id="h-pro-foreR"><rect x="125" y="218" width="22" height="62" rx="11" fill="#30a46c"/>
+      <circle cx="136" cy="284" r="15" fill="#c68642"/></g></g>
+          <g id="h-pro-head">
+            
+            <circle cx="100" cy="100" r="46" fill="#c68642"/>
+            <path d="M54 92 Q58 46 100 48 Q142 46 146 92 Q130 66 100 70 Q72 66 54 92Z" fill="#151515"/>
+            <g id="h-pro-eyes"><ellipse id="h-pro-eyeL" cx="82" cy="100" rx="6" ry="8" fill="#111"/><ellipse id="h-pro-eyeR" cx="118" cy="100" rx="6" ry="8" fill="#111"/></g>
+            <g fill="none" stroke="#111" stroke-width="5"><circle cx="82" cy="98" r="14"/><circle cx="118" cy="98" r="14"/><path d="M96 98h8"/></g>
+            <path id="h-pro-mouth" d="M86 124 Q100 134 114 124" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path id="h-pro-mouthSad" d="M86 130 Q100 120 114 130" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round" opacity="0"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg></div></div></div>
+  <div class="tag red" id="tagN" style="left:70px;top:1080px">NOVATO</div>
+  <div class="tag green" id="tagP" style="left:770px;top:1080px">PRO</div>
+  <div class="vs" id="vs" style="left:460px;top:1260px">VS</div>
+</div>
+    <div class="station" id="d1">
+    <div class="badge" id="d1-badge" style="left:1640px;top:2385px">1</div>
+    <div class="phone" id="d1-chat" style="left:1260px;top:2530px">
+    <div class="phone-head"><svg class="ico " width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#7c5cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" /></svg><span>Chat IA</span></div>
+    <div class="phone-body"><div class="phone-scroll" id="d1-chat-scroll"><div class="row me"><div class="bub me" id="d1-m1" data-text="Dame la respuesta"><span class="txt"></span><span class="caret"></span></div></div><div class="row ai"><div class="bub ai" id="d1-m2" data-text="La mitocondria produce la energía de la célula."><span class="txt"></span><span class="caret"></span></div></div><div class="copybtn" id="d1-m2-copy"><svg class="ico " width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span>Copiar</span></div><div class="row me"><div class="bub me" id="d1-m3" data-text="Hazme 5 preguntas de examen"><span class="txt"></span><span class="caret"></span></div></div><div class="bub ai" id="d1-m4"><div class="q" id="d1-m4-q0"><span class="qn">1</span><span>¿Qué produce la mitocondria?</span></div><div class="q" id="d1-m4-q1"><span class="qn">2</span><span>¿Dónde está el ADN?</span></div><div class="q" id="d1-m4-q2"><span class="qn">3</span><span>¿Qué hace el ribosoma?</span></div></div></div></div>
+  </div>
+    <div class="pos" style="left:1230px;top:3130px"><div class="char" id="d1-nov"><div class="char-flip" id="d1-nov-flip">
+  <svg viewBox="0 0 200 400" width="160" height="320" overflow="visible">
+    <ellipse id="d1-nov-shadow" cx="100" cy="394" rx="62" ry="12" fill="rgba(0,0,0,.45)"/>
+    <g id="d1-nov-rig">
+      <g id="d1-nov-legL"><rect x="71" y="255" width="26" height="130" rx="13" fill="#3a4a6b"/>
+      <ellipse cx="78" cy="388" rx="24" ry="12" fill="#f5f5f5"/></g><g id="d1-nov-legR"><rect x="103" y="255" width="26" height="130" rx="13" fill="#3a4a6b"/>
+      <ellipse cx="122" cy="388" rx="24" ry="12" fill="#f5f5f5"/></g>
+      <g id="d1-nov-upper">
+        <g id="d1-nov-breath">
+          <g id="d1-nov-armL">
+      <rect x="52" y="160" width="24" height="70" rx="12" fill="#b8323a"/>
+      <g id="d1-nov-foreL"><rect x="53" y="218" width="22" height="62" rx="11" fill="#e5484d"/>
+      <circle cx="64" cy="284" r="15" fill="#f1c27d"/></g></g>
+          <rect x="58" y="148" width="84" height="122" rx="32" fill="#e5484d"/>
+          <path d="M86 152 Q100 168 114 152" stroke="#fff" stroke-width="5" fill="none"/>
+          <g id="d1-nov-armR">
+      <rect x="124" y="160" width="24" height="70" rx="12" fill="#b8323a"/>
+      <g id="d1-nov-foreR"><rect x="125" y="218" width="22" height="62" rx="11" fill="#e5484d"/>
+      <circle cx="136" cy="284" r="15" fill="#f1c27d"/></g></g>
+          <g id="d1-nov-head">
+            <path d="M52 96 Q100 20 148 96 L148 130 Q100 150 52 130Z" fill="#b8323a"/>
+            <circle cx="100" cy="100" r="46" fill="#f1c27d"/>
+            <path d="M54 92 Q58 46 100 48 Q142 46 146 92 Q130 66 100 70 Q72 66 54 92Z" fill="#3b2a1e"/>
+            <g id="d1-nov-eyes"><ellipse id="d1-nov-eyeL" cx="82" cy="100" rx="6" ry="8" fill="#111"/><ellipse id="d1-nov-eyeR" cx="118" cy="100" rx="6" ry="8" fill="#111"/></g>
+            
+            <path id="d1-nov-mouth" d="M86 124 Q100 134 114 124" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path id="d1-nov-mouthSad" d="M86 130 Q100 120 114 130" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round" opacity="0"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg></div></div></div>
+    <div class="pos" style="left:2010px;top:3130px"><div class="char" id="d1-pro"><div class="char-flip" id="d1-pro-flip">
+  <svg viewBox="0 0 200 400" width="160" height="320" overflow="visible">
+    <ellipse id="d1-pro-shadow" cx="100" cy="394" rx="62" ry="12" fill="rgba(0,0,0,.45)"/>
+    <g id="d1-pro-rig">
+      <g id="d1-pro-legL"><rect x="71" y="255" width="26" height="130" rx="13" fill="#2b2b35"/>
+      <ellipse cx="78" cy="388" rx="24" ry="12" fill="#111"/></g><g id="d1-pro-legR"><rect x="103" y="255" width="26" height="130" rx="13" fill="#2b2b35"/>
+      <ellipse cx="122" cy="388" rx="24" ry="12" fill="#111"/></g>
+      <g id="d1-pro-upper">
+        <g id="d1-pro-breath">
+          <g id="d1-pro-armL">
+      <rect x="52" y="160" width="24" height="70" rx="12" fill="#1f7a4f"/>
+      <g id="d1-pro-foreL"><rect x="53" y="218" width="22" height="62" rx="11" fill="#30a46c"/>
+      <circle cx="64" cy="284" r="15" fill="#c68642"/></g></g>
+          <rect x="58" y="148" width="84" height="122" rx="32" fill="#30a46c"/>
+          <path d="M80 152 L100 182 L120 152Z" fill="#f5f5f5"/>
+          <g id="d1-pro-armR">
+      <rect x="124" y="160" width="24" height="70" rx="12" fill="#1f7a4f"/>
+      <g id="d1-pro-foreR"><rect x="125" y="218" width="22" height="62" rx="11" fill="#30a46c"/>
+      <circle cx="136" cy="284" r="15" fill="#c68642"/></g></g>
+          <g id="d1-pro-head">
+            
+            <circle cx="100" cy="100" r="46" fill="#c68642"/>
+            <path d="M54 92 Q58 46 100 48 Q142 46 146 92 Q130 66 100 70 Q72 66 54 92Z" fill="#151515"/>
+            <g id="d1-pro-eyes"><ellipse id="d1-pro-eyeL" cx="82" cy="100" rx="6" ry="8" fill="#111"/><ellipse id="d1-pro-eyeR" cx="118" cy="100" rx="6" ry="8" fill="#111"/></g>
+            <g fill="none" stroke="#111" stroke-width="5"><circle cx="82" cy="98" r="14"/><circle cx="118" cy="98" r="14"/><path d="M96 98h8"/></g>
+            <path id="d1-pro-mouth" d="M86 124 Q100 134 114 124" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path id="d1-pro-mouthSad" d="M86 130 Q100 120 114 130" stroke="#5a2a1a" stroke-width="5" fill="none" stroke-linecap="round" opacity="0"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg></div></div></div>
+    <div class="ring red" id="d1-ringN" style="left:1230px;top:3420px"></div>
+    <div class="ring green" id="d1-ringP" style="left:2010px;top:3420px"></div>
+    <div class="verdict bad" id="d1-vN" style="left:1240px;top:3010px"><svg class="ico " width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></svg></div>
+    <div class="verdict good" id="d1-vP" style="left:2020px;top:3010px"><svg class="ico " width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></div>
+  </div>
+    <div class="cursor" id="cursor"><svg class="ico " width="110" height="110" viewBox="0 0 24 24" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></svg></div>
+  </div></div>
+</div>
+<script>
+const WORDS = [{"text":"Usas","start":0.08,"end":0.32},{"text":"la","start":0.36,"end":0.4},{"text":"IA","start":0.48,"end":0.8},{"text":"para","start":0.88,"end":0.96},{"text":"estudiar…","start":1.04,"end":1.68},{"text":"y","start":1.84,"end":1.92},{"text":"la","start":1.96,"end":2},{"text":"estás","start":2.08,"end":2.4},{"text":"usando","start":2.48,"end":2.88},{"text":"MAL.","start":3.04,"end":3.6},{"text":"Mira","start":3.84,"end":4},{"text":"la","start":4.04,"end":4.08},{"text":"diferencia.","start":4.16,"end":4.96},{"text":"Uno:","start":5.2,"end":5.76},{"text":"el","start":5.84,"end":5.92},{"text":"novato","start":6,"end":6.24},{"text":"le","start":6.32,"end":6.4},{"text":"pide","start":6.48,"end":6.64},{"text":"la","start":6.68,"end":6.72},{"text":"respuesta","start":6.8,"end":7.36},{"text":"y","start":7.44,"end":7.52},{"text":"la","start":7.56,"end":7.6},{"text":"copia.","start":7.68,"end":8.32},{"text":"El","start":8.4,"end":8.48},{"text":"pro","start":8.56,"end":8.8},{"text":"le","start":8.96,"end":9.04},{"text":"pide","start":9.12,"end":9.28},{"text":"que","start":9.32,"end":9.36},{"text":"le","start":9.44,"end":9.52},{"text":"haga","start":9.6,"end":9.76},{"text":"preguntas","start":9.84,"end":10.24},{"text":"de","start":10.267,"end":10.293},{"text":"examen.","start":10.32,"end":11.2},{"text":"Dos:","start":11.36,"end":11.92},{"text":"el","start":11.96,"end":12},{"text":"novato","start":12.08,"end":12.48},{"text":"relee","start":12.56,"end":12.8},{"text":"sus","start":12.88,"end":13.04},{"text":"apuntes","start":13.12,"end":13.52},{"text":"tres","start":13.68,"end":13.92},{"text":"veces.","start":14,"end":14.64},{"text":"El","start":14.68,"end":14.72},{"text":"pro","start":14.88,"end":15.12},{"text":"los","start":15.2,"end":15.36},{"text":"convierte","start":15.44,"end":15.68},{"text":"en","start":15.76,"end":15.84},{"text":"tarjetas","start":15.96,"end":16.32},{"text":"para","start":16.4,"end":16.56},{"text":"repasar.","start":16.68,"end":17.52},{"text":"Tres:","start":17.627,"end":18.16},{"text":"el","start":18.24,"end":18.32},{"text":"novato","start":18.4,"end":18.72},{"text":"pide","start":18.8,"end":18.96},{"text":"un","start":19,"end":19.04},{"text":"resumen","start":19.16,"end":19.6},{"text":"y","start":19.64,"end":19.68},{"text":"no","start":19.76,"end":19.84},{"text":"entiende","start":19.96,"end":20.32},{"text":"nada.","start":20.4,"end":20.96},{"text":"El","start":21.08,"end":21.2},{"text":"pro","start":21.32,"end":21.44},{"text":"escribe:","start":21.52,"end":22.16},{"text":"explícamelo","start":22.32,"end":22.88},{"text":"como","start":22.96,"end":23.04},{"text":"si","start":23.12,"end":23.2},{"text":"tuviera","start":23.28,"end":23.68},{"text":"diez","start":23.8,"end":23.96},{"text":"años.","start":24,"end":24.8},{"text":"Cuatro:","start":24.84,"end":25.44},{"text":"el","start":25.52,"end":25.6},{"text":"novato","start":25.68,"end":25.92},{"text":"estudia","start":26,"end":26.48},{"text":"todo","start":26.6,"end":26.72},{"text":"la","start":26.8,"end":26.88},{"text":"noche","start":26.96,"end":27.2},{"text":"antes.","start":27.44,"end":27.92},{"text":"El","start":27.96,"end":28},{"text":"pro","start":28.16,"end":28.4},{"text":"le","start":28.48,"end":28.64},{"text":"pide","start":28.693,"end":28.8},{"text":"a","start":28.84,"end":28.88},{"text":"la","start":28.96,"end":29.04},{"text":"IA","start":29.12,"end":29.44},{"text":"un","start":29.52,"end":29.6},{"text":"plan","start":29.68,"end":29.76},{"text":"de","start":29.84,"end":29.88},{"text":"repaso","start":29.92,"end":30.32},{"text":"por","start":30.4,"end":30.48},{"text":"días.","start":30.56,"end":31.28},{"text":"Ponerte","start":31.333,"end":31.6},{"text":"a","start":31.68,"end":31.76},{"text":"prueba","start":31.8,"end":32.08},{"text":"funciona","start":32.2,"end":32.48},{"text":"mejor","start":32.56,"end":32.88},{"text":"que","start":32.96,"end":33.04},{"text":"releer.","start":33.12,"end":33.76},{"text":"En","start":33.84,"end":33.92},{"text":"un","start":33.96,"end":34},{"text":"estudio,","start":34.08,"end":34.64},{"text":"quienes","start":34.72,"end":34.88},{"text":"se","start":34.907,"end":34.933},{"text":"examinaron","start":34.96,"end":35.52},{"text":"recordaron","start":35.68,"end":36.16},{"text":"más","start":36.2,"end":36.48},{"text":"una","start":36.6,"end":36.72},{"text":"semana","start":36.8,"end":37.04},{"text":"después.","start":37.12,"end":37.84},{"text":"Comenta","start":37.92,"end":38.24},{"text":"TRUCOS","start":38.28,"end":38.72},{"text":"y","start":38.76,"end":38.8},{"text":"te","start":38.88,"end":38.96},{"text":"paso","start":39.04,"end":39.2},{"text":"los","start":39.28,"end":39.36},{"text":"prompts","start":39.44,"end":39.68},{"text":"exactos.","start":39.88,"end":40.56}];
+const ST = {"hook":{"x":540,"y":1000},"d1":{"x":1700,"y":2950},"d2":{"x":540,"y":4900},"d3":{"x":1700,"y":6850},"d4":{"x":540,"y":8800},"cta":{"x":1700,"y":10750}};
+const DUR = 40.5;
+const ICON_COPY = "<svg class=\"ico \" width=\"50\" height=\"50\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" />\n  <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" /></svg>";
+// ===== Animación del mundo. Todo se sincroniza con la voz mediante P("palabra", n). =====
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+// P("palabra", n): segundo en que EMPIEZA la n-ésima vez que se dice esa palabra.
+function P(word, n = 1) {
+  const k = norm(word);
+  let c = 0;
+  for (const w of WORDS) if (norm(w.text) === k && ++c === n) return w.start;
+  throw new Error(`P(): no encuentro "${word}" #${n}`);
+}
+// F("palabra", n): segundo en que TERMINA.
+function F(word, n = 1) {
+  const k = norm(word);
+  let c = 0;
+  for (const w of WORDS) if (norm(w.text) === k && ++c === n) return w.end;
+  throw new Error(`F(): no encuentro "${word}" #${n}`);
+}
+const $ = (id) => document.getElementById(id);
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+
+// ---------- cámara: estado = función pura del tiempo ----------
+const CX = 540, CY = 1000;
+const CAM0 = { x: 540, y: 860, s: 1.45 };
+const MOVES = []; // {t, dur, x, y, s, ease, blur}
+const SHAKES = []; // {t, dur, amp}
+function cam(t, dur, x, y, s, opts = {}) {
+  MOVES.push({ t, dur, x, y, s, ease: gsap.parseEase(opts.ease || "power2.inOut"), blur: opts.blur || 0 });
+}
+function shake(t, amp = 14, dur = 0.35) { SHAKES.push({ t, dur, amp }); }
+function camAt(t) {
+  let c = { ...CAM0 }, blur = 0;
+  for (const m of MOVES) {
+    if (t >= m.t + m.dur) c = { x: m.x, y: m.y, s: m.s };
+    else if (t > m.t) {
+      const k = m.ease((t - m.t) / m.dur);
+      // la escala se interpola en logaritmo para que el zoom se sienta uniforme
+      c = { x: lerp(c.x, m.x, k), y: lerp(c.y, m.y, k), s: Math.exp(lerp(Math.log(c.s), Math.log(m.s), k)) };
+      blur = Math.max(blur, m.blur * Math.sin(Math.PI * ((t - m.t) / m.dur)));
+      break;
+    } else break;
+  }
+  let ox = 0, oy = 0;
+  for (const sh of SHAKES) {
+    const u = (t - sh.t) / sh.dur;
+    if (u > 0 && u < 1) {
+      const a = sh.amp * (1 - u) * (1 - u);
+      ox += a * Math.sin(u * 47); oy += a * Math.cos(u * 39);
+    }
+  }
+  return { ...c, ox, oy, blur };
+}
+
+// ---------- escritura letra a letra ----------
+const TYPES = []; // {el, txt, caret, text, t0, t1}
+function type(id, t0, dur) {
+  const el = $(id);
+  // la burbuja aparece justo al empezar a escribir
+  tl.fromTo(el, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)", transformOrigin: el.classList.contains("me") ? "100% 100%" : "0 100%" }, t0 - 0.08);
+  TYPES.push({ el, txt: el.querySelector(".txt"), caret: el.querySelector(".caret"), text: el.dataset.text, t0, t1: t0 + dur });
+}
+
+// ---------- tramos del camino ----------
+const ROADS = []; // {el, len, t0, t1}
+function road(n, t0, dur) {
+  const el = $("road" + n);
+  const len = el.getTotalLength();
+  el.style.strokeDasharray = `${len} ${len}`;
+  ROADS.push({ el, len, t0, t1: t0 + dur });
+}
+
+// ---------- render procedural (cámara, paralaje, texto, camino, brillo) ----------
+const worldEl = $("map"), camEl = $("cam"), gridEl = $("grid"), glowEl = $("glow");
+function render(t) {
+  const c = camAt(t);
+  worldEl.style.transform = `translate(${CX - c.x * c.s + c.ox}px, ${CY - c.y * c.s + c.oy}px) scale(${c.s})`;
+  camEl.style.filter = c.blur > 0.2 ? `blur(${c.blur.toFixed(2)}px)` : "none";
+  // paralaje: la rejilla se mueve al 25 % de la cámara
+  const gx = -((c.x * 0.25) % 80), gy = -((c.y * 0.25 + t * 12) % 80);
+  gridEl.style.transform = `translate(${gx}px, ${gy}px)`;
+  glowEl.style.opacity = (0.8 + 0.2 * Math.sin(t * 1.7)).toFixed(3);
+  for (const ty of TYPES) {
+    const k = clamp01((t - ty.t0) / (ty.t1 - ty.t0));
+    ty.txt.textContent = ty.text.slice(0, Math.round(k * ty.text.length));
+    const typing = t >= ty.t0 - 0.15 && t < ty.t1 + 0.25;
+    ty.caret.style.opacity = typing && Math.floor(t * 6) % 2 === 0 ? 1 : 0;
+  }
+  for (const r of ROADS) {
+    const k = gsap.parseEase("power1.inOut")(clamp01((t - r.t0) / (r.t1 - r.t0)));
+    r.el.style.strokeDashoffset = (r.len * (1 - k)).toFixed(1);
+  }
+}
+
+// ---------- muñecos ----------
+const SVGO = { breath: "100 270", head: "100 140", eye: "100 100", legL: "84 258", legR: "116 258", armL: "64 166", armR: "136 166", foreL: "64 222", foreR: "136 222", rig: "100 400" };
+function idle(id, t0, t1, seed = 1) {
+  const r = mulberry32(seed);
+  const cyc = 0.85 + r() * 0.3;
+  const n = Math.max(0, Math.floor((t1 - t0) / cyc) - 1);
+  tl.fromTo(`#${id}-breath`, { scaleY: 1 }, { scaleY: 1.035, duration: cyc, yoyo: true, repeat: n, ease: "sine.inOut", svgOrigin: SVGO.breath }, t0);
+  // parpadeos a intervalos irregulares
+  let tb = t0 + 0.4 + r() * 1.2;
+  while (tb < t1 - 0.3) {
+    tl.fromTo(`#${id}-eyes`, { scaleY: 1 }, { scaleY: 0.1, duration: 0.06, yoyo: true, repeat: 1, ease: "power1.inOut", svgOrigin: SVGO.eye }, tb);
+    tb += 1.8 + r() * 1.8;
+  }
+}
+function run(id, t0, dur) {
+  const step = 0.13, n = Math.max(1, Math.floor(dur / step) - 1);
+  tl.fromTo(`#${id}-legL`, { rotation: -30 }, { rotation: 30, duration: step, yoyo: true, repeat: n, ease: "sine.inOut", svgOrigin: SVGO.legL }, t0);
+  tl.fromTo(`#${id}-legR`, { rotation: 30 }, { rotation: -30, duration: step, yoyo: true, repeat: n, ease: "sine.inOut", svgOrigin: SVGO.legR }, t0);
+  tl.fromTo(`#${id}-armL`, { rotation: 35 }, { rotation: -35, duration: step, yoyo: true, repeat: n, ease: "sine.inOut", svgOrigin: SVGO.armL }, t0);
+  tl.fromTo(`#${id}-armR`, { rotation: -35 }, { rotation: 35, duration: step, yoyo: true, repeat: n, ease: "sine.inOut", svgOrigin: SVGO.armR }, t0);
+  tl.fromTo(`#${id}-rig`, { y: 0 }, { y: -14, duration: step / 2, yoyo: true, repeat: n * 2 + 1, ease: "sine.out" }, t0);
+  tl.fromTo(`#${id}-upper`, { rotation: 0 }, { rotation: 8, duration: 0.12, svgOrigin: "100 270" }, t0);
+  const te = t0 + dur;
+  for (const p of ["legL", "legR", "armL", "armR"]) tl.to(`#${id}-${p}`, { rotation: 0, duration: 0.14, svgOrigin: SVGO[p] }, te);
+  tl.to(`#${id}-rig`, { y: 0, duration: 0.1 }, te);
+  tl.to(`#${id}-upper`, { rotation: 0, duration: 0.2, svgOrigin: "100 270", ease: "back.out(2)" }, te);
+}
+// side: "L" o "R" (lado del espectador). Levanta el brazo para señalar.
+function point(id, side, t, hold = 1.2, angle = 125) {
+  const a = side === "R" ? -angle : angle;
+  tl.fromTo(`#${id}-arm${side}`, { rotation: 0 }, { rotation: a, duration: 0.22, ease: "back.out(2)", svgOrigin: SVGO["arm" + side] }, t);
+  tl.fromTo(`#${id}-fore${side}`, { rotation: 0 }, { rotation: side === "R" ? 20 : -20, duration: 0.22, svgOrigin: SVGO["fore" + side] }, t + 0.05);
+  tl.to(`#${id}-arm${side}`, { rotation: 0, duration: 0.3, ease: "power2.inOut", svgOrigin: SVGO["arm" + side] }, t + hold);
+  tl.to(`#${id}-fore${side}`, { rotation: 0, duration: 0.3, svgOrigin: SVGO["fore" + side] }, t + hold);
+}
+function hop(id, t, h = 46) {
+  tl.fromTo(`#${id}-rig`, { y: 0, scaleY: 1 }, { y: 0, scaleY: 0.88, duration: 0.08, svgOrigin: SVGO.rig }, t);
+  tl.to(`#${id}-rig`, { y: -h, scaleY: 1.08, duration: 0.18, ease: "power2.out", svgOrigin: SVGO.rig }, t + 0.08);
+  tl.to(`#${id}-rig`, { y: 0, scaleY: 1, duration: 0.2, ease: "bounce.out", svgOrigin: SVGO.rig }, t + 0.26);
+}
+function sad(id, t, on = true) {
+  tl.fromTo(`#${id}-mouth`, { opacity: on ? 1 : 0 }, { opacity: on ? 0 : 1, duration: 0.12 }, t);
+  tl.fromTo(`#${id}-mouthSad`, { opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0, duration: 0.12 }, t);
+  if (on) tl.fromTo(`#${id}-head`, { rotation: 0 }, { rotation: -10, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut", svgOrigin: SVGO.head }, t);
+}
+function look(id, t, dx) { tl.to(`#${id}-eyes`, { x: dx, duration: 0.2 }, t); }
+function pop(sel, t, from = 0) {
+  tl.fromTo(sel, { scale: from, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.2)" }, t);
+}
+function floatY(sel, t0, t1, amp = 10, cyc = 1.3) {
+  const n = Math.max(0, Math.floor((t1 - t0) / cyc) - 1);
+  tl.fromTo(sel, { y: 0 }, { y: -amp, duration: cyc, yoyo: true, repeat: n, ease: "sine.inOut" }, t0);
+}
+// posición de un elemento en coordenadas del mundo (sin transformaciones)
+function worldPos(el) {
+  let x = 0, y = 0, e = el;
+  while (e && e !== worldEl) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+function build() {
+  // estados iniciales de lo que aparece más tarde
+  gsap.set(["#iachip", "#stamp", "#tagN", "#tagP", "#vs", "#d1-badge", "#d1-chat"], { opacity: 0 });
+  gsap.set(".copybtn, .q, .bub", { opacity: 0 });
+
+  // ================= GANCHO =================
+  // t=0: el libro cae de golpe y la cámara recibe el impacto
+  tl.fromTo("#book", { y: -520, rotation: -14 }, { y: 0, rotation: 0, duration: 0.3, ease: "power3.in", immediateRender: true }, 0);
+  tl.fromTo("#book", { scaleX: 1.12, scaleY: 0.82 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1,0.45)", transformOrigin: "50% 100%" }, 0.3);
+  shake(0.3, 26, 0.4);
+  cam(0.32, 1.0, 540, 1000, 1.0, { ease: "power3.out" });
+
+  // los dos personajes entran corriendo
+  tl.fromTo("#hook-novpos", { x: -720 }, { x: 0, duration: 0.85, ease: "power2.out", immediateRender: true }, 0.15);
+  run("h-nov", 0.15, 0.85);
+  tl.fromTo("#hook-propos", { x: 720 }, { x: 0, duration: 0.85, ease: "power2.out", immediateRender: true }, 0.35);
+  run("h-pro", 0.35, 0.85);
+  idle("h-nov", 1.0, 5.4, 3);
+  idle("h-pro", 1.2, 5.4, 7);
+
+  // «IA»: aparece el chip de la IA y flota
+  pop("#iachip", P("IA"));
+  floatY("#iachip", P("IA") + 0.35, 5.2, 12);
+  look("h-nov", P("IA"), 5); look("h-pro", P("IA"), -5);
+  // «estudiar»: el libro se abre y las líneas se escriben
+  tl.fromTo("#book-cover", { scaleX: 1 }, { scaleX: 0, duration: 0.35, ease: "power2.in" }, P("estudiar"));
+  document.querySelectorAll("#book .book-page i").forEach((el, i) => {
+    tl.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out", transformOrigin: "0 50%", immediateRender: true }, P("estudiar") + 0.3 + i * 0.12);
+  });
+  // «usando»: el novato señala la IA, muy contento
+  point("h-nov", "R", P("usando"), 1.3, 120);
+  // «MAL»: sello rojo, el chip se pone rojo y tiembla, el novato se asusta
+  tl.fromTo("#stamp", { scale: 2.6, rotation: -40, opacity: 0 }, { scale: 1, rotation: -12, opacity: 1, duration: 0.2, ease: "power4.in" }, P("mal") - 0.05);
+  shake(P("mal") + 0.15, 16, 0.35);
+  tl.fromTo("#iachip", { borderColor: "#ffffff" }, { borderColor: "#e5484d", duration: 0.15 }, P("mal") + 0.12);
+  tl.fromTo("#iachip", { rotation: 0 }, { rotation: 6, duration: 0.05, yoyo: true, repeat: 5, ease: "none" }, P("mal") + 0.15);
+  hop("h-nov", P("mal") + 0.12, 36);
+  sad("h-nov", P("mal") + 0.15);
+  // «Mira la diferencia»: etiquetas y VS
+  pop("#tagN", P("mira"));
+  pop("#tagP", P("mira") + 0.14);
+  look("h-nov", P("mira"), 0); look("h-pro", P("mira"), 0);
+  tl.fromTo("#vs", { scale: 0, rotation: -90, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.4, ease: "back.out(2.4)" }, P("diferencia"));
+  hop("h-pro", P("diferencia") + 0.1, 40);
+  point("h-pro", "L", P("diferencia") + 0.2, 0.45, 150);
+
+  // ===== viaje al duelo 1: se aleja, el camino se dibuja y la cámara baja =====
+  const d1 = ST.d1;
+  const tOut = F("diferencia") - 0.45;
+  cam(tOut, 0.45, (ST.hook.x + d1.x) / 2, (ST.hook.y + d1.y) / 2, 0.5, { ease: "power2.inOut" });
+  road(1, tOut + 0.1, 0.75);
+  cam(tOut + 0.45, 0.5, d1.x, d1.y, 1.0, { ease: "power2.inOut", blur: 5 });
+  // los del gancho se van corriendo por el camino
+  run("h-nov", tOut + 0.05, 0.6); tl.to("#hook-novpos", { x: 260, y: 300, opacity: 0, duration: 0.6, ease: "power1.in" }, tOut + 0.05);
+  run("h-pro", tOut + 0.1, 0.6); tl.to("#hook-propos", { x: -150, y: 300, opacity: 0, duration: 0.6, ease: "power1.in" }, tOut + 0.1);
+
+  // ================= DUELO 1 =================
+  pop("#d1-badge", P("uno"));
+  tl.fromTo("#d1-chat", { scale: 0.86, opacity: 0, y: 40 }, { scale: 1, opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, P("uno") + 0.1);
+  idle("d1-nov", 4.5, P("dos"), 11);
+  idle("d1-pro", 4.5, P("dos"), 13);
+  // «novato»: se ilumina el novato, el pro queda en segundo plano
+  tl.fromTo("#d1-ringN", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.25 }, P("novato", 1));
+  tl.fromTo("#d1-pro", { opacity: 1 }, { opacity: 0.45, duration: 0.25 }, P("novato", 1));
+  hop("d1-nov", P("novato", 1), 30);
+  // «pide»: escribe en el chat
+  point("d1-nov", "R", P("pide", 1), 1.0, 140);
+  type("d1-m1", P("pide", 1), 0.45);
+  // «respuesta»: la IA contesta letra a letra
+  type("d1-m2", P("respuesta", 1) + 0.05, 0.6);
+  pop("#d1-m2-copy", P("respuesta", 1) + 0.6, 0.6);
+  // «copia»: cursor -> clic en Copiar -> X roja
+  const btn = worldPos($("d1-m2-copy"));
+  const bx = btn.x + btn.w * 0.88, by = btn.y + btn.h * 0.55;
+  tl.fromTo("#cursor", { x: bx + 330, y: by + 360, opacity: 0 }, { x: bx + 330, y: by + 360, opacity: 1, duration: 0.15 }, P("copia") - 0.55);
+  tl.to("#cursor", { x: bx, y: by, duration: 0.5, ease: "power3.inOut" }, P("copia") - 0.45);
+  tl.fromTo("#cursor", { scale: 1 }, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1, transformOrigin: "0 0" }, P("copia") + 0.05);
+  tl.fromTo("#d1-m2-copy", { scale: 1, backgroundColor: "#111111" }, { scale: 0.9, backgroundColor: "#e5484d", duration: 0.08, yoyo: true, repeat: 1 }, P("copia") + 0.05);
+  tl.fromTo("#d1-vN", { scale: 0, opacity: 0, rotation: -60 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.35, ease: "back.out(2.4)" }, P("copia") + 0.25);
+  sad("d1-nov", P("copia") + 0.3);
+  tl.to("#cursor", { opacity: 0, duration: 0.2 }, P("pro", 1));
+
+  // ===== procedural: un único tween que llama a render(t) en cada fotograma =====
+  const clock = { t: 0 };
+  tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", immediateRender: true, onUpdate: () => render(clock.t) }, 0);
+  render(0);
+  window.__timelines["world"] = tl;
+}
+
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+else build();
+
+</script>
+</template>
